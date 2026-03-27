@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Order - Commander vos plats</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>🍔 Food Order</h1>
+        <p>Commandez vos plats préférés</p>
+    </header>
+
+    <div class="container">
+        <aside class="filters">
+            <h2>Catégories</h2>
+            <button class="filter-btn active" data-filter="all">Tous</button>
+            <button class="filter-btn" data-filter="burgers">Burgers</button>
+            <button class="filter-btn" data-filter="pizza">Pizzas</button>
+            <button class="filter-btn" data-filter="drinks">Boissons</button>
+            
+            <hr>
+            <div class="user-history-section">
+                <h3>Mes Commandes</h3>
+                <input type="text" id="searchUserOrders" placeholder="Entrez votre nom">
+                <button onclick="displayUserOrders()" class="view-orders-btn">Voir mon historique</button>
+            </div>
+        </aside>
+
+        <main class="menu">
+            <div class="menu-items" id="menuItems"></div>
+            <div id="userOrdersDisplay" class="user-orders-display"></div>
+        </main>
+
+        <aside class="cart">
+            <h2>Panier 🛒</h2>
+            <div id="cartItems"></div>
+            <hr>
+            <p>Total: <strong id="total">0 FCFA</strong></p>
+            <button class="checkout-btn">Commander</button>
+            
+            <div class="admin-controls">
+                <button id="downloadHistoryBtn" class="download-btn" style="display: none;">
+                    📥 Télécharger (Admin)
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

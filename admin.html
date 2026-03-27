@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Food Order</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .order-card { border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 5px; background: #fdfdfd; }
+        .status-pending { color: #f39c12; font-weight: bold; }
+        .status-valid { color: #27ae60; font-weight: bold; }
+        .btn-valider { background: #27ae60; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 3px; }
+        .btn-vider { background: #c0392b; color: white; border: none; padding: 10px; cursor: pointer; border-radius: 5px; width: 100%; margin-top: 20px; }
+        .btn-deconnecter { background-color: #e74c3c; margin-top: 10px; color: white; border: none; padding: 10px; border-radius: 5px; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🍔 Panneau d'administration</h1>
+    </header>
+
+    <div class="container">
+        <div class="admin-section">
+            <h3>🔑 Configuration Accès</h3>
+            <form id="adminForm">
+                <input type="password" id="adminPassword" required placeholder="Nouveau mot de passe">
+                <button type="submit">Enregistrer et Activer</button>
+            </form>
+            <button id="deactivateBtn" class="btn-deconnecter">Désactiver l'accès Admin</button>
+        </div>
+
+        <div class="admin-section" id="ordersManagement">
+            <h3>📦 Commandes à traiter</h3>
+            <div id="adminOrdersList"></div>
+            <button onclick="clearAllData()" class="btn-vider">⚠️ Réinitialiser tout l'historique (Admin)</button>
+        </div>
+
+        <p style="text-align: center;"><a href="index.html">⬅️ Retour au site</a></p>
+    </div>
+
+    <script>
+        const ADMIN_STORAGE_KEY = 'foodOrder_history';
+
+        function renderAdminOrders() {
+            const list = document.getElementById('adminOrdersList');
+            const history = JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY) || '[]');
+            
+            if (history.length === 0) {
+                list.innerHTML = "<p>Aucune commande enregistrée.</p>";
+                return;
+            }
+
+            list.innerHTML = history.reverse().map((order, index) => `
+                <div class="order-card">
+                    <p><strong>Client :</strong> ${order.client} | 📅 ${order.date}</p>
+                    <p><strong>Contenu :</strong> ${order.items.map(i => i.qty + 'x ' + i.name).join(', ')}</p>
+                    <p><strong>Total :</strong> ${order.total.toLocaleString()} FCFA</p>
+                    <p><strong>Statut :</strong> <span class="status-${order.status === 'Validée' ? 'valid' : 'pending'}">${order.status}</span></p>
+                    ${order.status === 'En attente' ? 
+                        `<button class="btn-valider" onclick="validateOrder(${history.length - 1 - index})">✅ Valider la commande</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        window.validateOrder = function(originalIndex) {
+            const history = JSON.parse(localStorage.getItem(ADMIN_STORAGE_KEY) || '[]');
+            history[originalIndex].status = "Validée";
+            localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(history));
+            
+            // Mise à jour de l'historique personnel du client aussi
+            const clientKey = 'userOrder_' + history[originalIndex].client.toLowerCase().replace(/\s/g, '');
+            const userHistory = JSON.parse(localStorage.getItem(clientKey) || '[]');
+            const orderToUpdate = userHistory.find(o => o.id === history[originalIndex].id);
+            if(orderToUpdate) orderToUpdate.status = "Validée";
+            localStorage.setItem(clientKey, JSON.stringify(userHistory));
+
+            renderAdminOrders();
+        };
+
+        window.clearAllData = function() {
+            if(confirm("Voulez-vous vraiment TOUT effacer ? Cette action est irréversible.")) {
+                localStorage.removeItem(ADMIN_STORAGE_KEY);
+                // Optionnel: on pourrait aussi boucler pour supprimer les clés userOrder_
+                alert("Historique global vidé.");
+                renderAdminOrders();
+            }
+        };
+
+        document.getElementById('adminForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            localStorage.setItem('adminPassword', document.getElementById('adminPassword').value);
+            localStorage.setItem('isAdminLoggedIn', 'true');
+            alert('Accès activé !');
+            window.location.href = 'index.html';
+        });
+
+        document.getElementById('deactivateBtn').addEventListener('click', () => {
+            localStorage.setItem('isAdminLoggedIn', 'false');
+            alert('Accès désactivé.');
+            window.location.href = 'index.html';
+        });
+
+        renderAdminOrders();
+    </script>
+</body>
+</html>
